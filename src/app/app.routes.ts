@@ -35,6 +35,15 @@ export const routes: Routes = [
     component: LoginComponent
   },
   {
+    path: 'validar-guia',
+    loadComponent: () => import('./features/validacao/validacao-guia.component').then(m => m.ValidacaoGuiaComponent)
+  },
+  {
+    path: 'validar',
+    redirectTo: 'validar-guia',
+    pathMatch: 'full'
+  },
+  {
     // The base route will load the AppLayout Component
     path: '',
     component: AppLayoutComponent,

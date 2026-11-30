@@ -1,0 +1,316 @@
+<div class="min-h-screen bg-fundo-offwhite flex flex-col justify-between font-sans">
+
+  <!-- TOP HEADER BRANDING -->
+  <header class="bg-gradient-to-r from-azul-prisma via-[#004277] to-verde-teal text-branco-puro shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 py-5 sm:px-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-branco-puro p-1.5 rounded-xl shadow-md flex items-center justify-center">
+          <img src="images/logo.jpg" alt="SysClinica" class="h-9 w-auto object-contain rounded-lg" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">SysClinica</h1>
+          <p class="text-xs text-white/80 font-medium">Validação Digital de Documentos</p>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm border border-white/20">
+        <i class="pi pi-shield text-verde-teal text-sm"></i>
+        <span>Canal Oficial de Autenticidade</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- SEARCH BAR CARD -->
+    <div class="bg-branco-puro rounded-2xl shadow-sm border border-cinza-contorno/60 p-4 sm:p-6 mb-6">
+      <label for="validationInput" class="block text-sm font-semibold text-cinza-chumbo mb-2">
+        Código ou Chave de Autenticação da Guia
+      </label>
+      <form (ngSubmit)="onSearch()" class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-grow">
+          <i class="pi pi-search absolute left-4 top-1/2 -translate-y-1/2 text-cinza-medio text-base"></i>
+          <input
+            id="validationInput"
+            type="text"
+            pInputText
+            [(ngModel)]="searchCode"
+            name="searchCode"
+            placeholder="Ex: VAL-7A2B-9C4D ou Cole a chave da guia..."
+            class="w-full pl-11 pr-10 py-3 bg-fundo-offwhite border border-cinza-contorno rounded-xl focus:border-verde-teal outline-none text-cinza-chumbo font-medium text-base transition-colors"
+          />
+          <button
+            *ngIf="searchCode()"
+            type="button"
+            (click)="clearSearch()"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-cinza-medio hover:text-cinza-chumbo p-1"
+            title="Limpar campo"
+          >
+            <i class="pi pi-times text-sm"></i>
+          </button>
+        </div>
+        <button
+          type="submit"
+          pButton
+          [disabled]="loading() || !searchCode()"
+          class="bg-azul-prisma hover:bg-azul-prisma/90 text-branco-puro font-bold px-6 py-3 rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <i class="pi" [ngClass]="loading() ? 'pi-spin pi-spinner' : 'pi-check-circle'"></i>
+          <span>{{ loading() ? 'Validando...' : 'Verificar' }}</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- LOADING STATE -->
+    <div *ngIf="loading()" class="bg-branco-puro rounded-2xl shadow-sm border border-cinza-contorno/60 p-12 text-center">
+      <i class="pi pi-spin pi-spinner text-4xl text-verde-teal mb-4"></i>
+      <h3 class="text-lg font-bold text-cinza-chumbo">Consultando base de dados oficial...</h3>
+      <p class="text-sm text-cinza-medio mt-1">Verificando a chave de autenticidade informada.</p>
+    </div>
+
+    <!-- ERROR / NOT FOUND STATE -->
+    <div *ngIf="!loading() && errorMessage()" class="bg-branco-puro rounded-2xl shadow-md border-l-4 border-vermelho-alerta p-6 sm:p-8 animate-fadeIn">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-full bg-vermelho-alerta/10 text-vermelho-alerta flex items-center justify-center shrink-0">
+          <i class="pi pi-exclamation-triangle text-2xl"></i>
+        </div>
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-vermelho-alerta/10 text-vermelho-alerta mb-2">
+            Atenção / Documento Não Validado
+          </span>
+          <h2 class="text-xl font-bold text-cinza-chumbo mb-1">Validação Não Concluída</h2>
+          <p class="text-cinza-medio text-sm leading-relaxed mb-4">
+            {{ errorMessage() }}
+          </p>
+          <div class="bg-fundo-offwhite rounded-xl p-4 border border-cinza-contorno/40 text-xs text-cinza-chumbo space-y-1">
+            <p class="font-semibold text-cinza-chumbo">Recomendações para a recepção:</p>
+            <ul class="list-disc list-inside text-cinza-medio space-y-1">
+              <li>Confira se todos os dígitos da chave foram digitados corretamente.</li>
+              <li>Certifique-se de que a guia não foi falsificada ou gerada por canais não autorizados.</li>
+              <li>Em caso de dúvidas, entre em contato imediatamente com a central da clínica emissora.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS / VALID RESULT STATE -->
+    <div *ngIf="!loading() && result() as doc" class="space-y-6 animate-fadeIn">
+
+      <!-- STATUS BANNER -->
+      <div
+        class="rounded-2xl p-6 sm:p-8 shadow-md border"
+        [ngClass]="doc.valid
+          ? 'bg-gradient-to-r from-emerald-50 to-teal-50 border-verde-confirmacao/40 text-emerald-900'
+          : 'bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-400 text-amber-900'"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-4">
+            <div
+              class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
+              [ngClass]="doc.valid ? 'bg-verde-confirmacao text-branco-puro' : 'bg-amber-500 text-branco-puro'"
+            >
+              <i class="pi text-3xl" [ngClass]="doc.valid ? 'pi-verified' : 'pi-exclamation-circle'"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap mb-1">
+                <span
+                  class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm"
+                  [ngClass]="doc.valid ? 'bg-verde-confirmacao text-branco-puro' : 'bg-amber-500 text-branco-puro'"
+                >
+                  {{ doc.statusDescricao }}
+                </span>
+                <span *ngIf="doc.codigoGuia" class="text-xs font-semibold text-cinza-medio bg-branco-puro/80 px-2.5 py-1 rounded-full border border-cinza-contorno/40">
+                  Guia Nº {{ doc.codigoGuia }}
+                </span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-cinza-chumbo">
+                {{ doc.valid ? 'Documento Autêntico e Verificado' : 'Atenção: Status Orçamento' }}
+              </h2>
+              <p class="text-sm font-medium opacity-90 mt-0.5">
+                {{ doc.mensagem }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KEY METRICS CARDS -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-branco-puro rounded-xl p-4 border border-cinza-contorno/60 shadow-sm">
+          <span class="text-xs font-semibold text-cinza-medio block uppercase tracking-wide">Código de Validação</span>
+          <span class="text-sm sm:text-base font-bold text-azul-prisma block mt-1 tracking-wider font-mono">
+            {{ doc.validationCode || '—' }}
+          </span>
+        </div>
+        <div class="bg-branco-puro rounded-xl p-4 border border-cinza-contorno/60 shadow-sm">
+          <span class="text-xs font-semibold text-cinza-medio block uppercase tracking-wide">Data de Emissão</span>
+          <span class="text-sm sm:text-base font-bold text-cinza-chumbo block mt-1">
+            {{ doc.dataEmissao | date:'dd/MM/yyyy HH:mm' }}
+          </span>
+        </div>
+        <div class="bg-branco-puro rounded-xl p-4 border border-cinza-contorno/60 shadow-sm">
+          <span class="text-xs font-semibold text-cinza-medio block uppercase tracking-wide">Data da Consulta</span>
+          <span class="text-sm sm:text-base font-bold text-cinza-chumbo block mt-1">
+            {{ doc.dataConsultaExame ? (doc.dataConsultaExame | date:'dd/MM/yyyy') : 'A definir' }}
+          </span>
+        </div>
+        <div class="bg-branco-puro rounded-xl p-4 border border-cinza-contorno/60 shadow-sm">
+          <span class="text-xs font-semibold text-cinza-medio block uppercase tracking-wide">Turno</span>
+          <span class="text-sm sm:text-base font-bold text-cinza-chumbo block mt-1">
+            {{ doc.turno || 'Não informado' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- MASTER DETAILS CARD -->
+      <div class="bg-branco-puro rounded-2xl shadow-sm border border-cinza-contorno/60 overflow-hidden">
+        <div class="bg-fundo-offwhite px-6 py-4 border-b border-cinza-contorno/60">
+          <h3 class="text-base font-bold text-azul-prisma flex items-center gap-2">
+            <i class="pi pi-id-card"></i>
+            <span>Espelho dos Dados Cadastrais</span>
+          </h3>
+          <p class="text-xs text-cinza-medio">Confira se os dados abaixo batem exatamente com o documento físico apresentado.</p>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- PACIENTE -->
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-azul-prisma/10 text-azul-prisma flex items-center justify-center shrink-0">
+              <i class="pi pi-user text-lg"></i>
+            </div>
+            <div>
+              <span class="text-xs font-semibold uppercase text-cinza-medio block">Nome do Paciente / Cliente</span>
+              <span class="text-base font-bold text-cinza-chumbo block mt-0.5">
+                {{ doc.pacienteNome || '—' }}
+              </span>
+              <span class="text-xs text-cinza-medio mt-1 block">
+                Atendimento ID: #{{ doc.atendimentoId }}
+              </span>
+            </div>
+          </div>
+
+          <!-- CLÍNICA DESTINO -->
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-verde-teal/10 text-verde-teal flex items-center justify-center shrink-0">
+              <i class="pi pi-building text-lg"></i>
+            </div>
+            <div>
+              <span class="text-xs font-semibold uppercase text-cinza-medio block">Clínica Credenciada de Destino</span>
+              <span class="text-base font-bold text-cinza-chumbo block mt-0.5">
+                {{ doc.clinicaNome || '—' }}
+              </span>
+              <span *ngIf="doc.clinicaCnpj" class="text-xs text-cinza-medio mt-1 block">
+                CNPJ: {{ doc.clinicaCnpj }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROCEDURES TABLE CARD -->
+      <div class="bg-branco-puro rounded-2xl shadow-sm border border-cinza-contorno/60 overflow-hidden">
+        <div class="bg-fundo-offwhite px-6 py-4 border-b border-cinza-contorno/60 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-azul-prisma flex items-center gap-2">
+              <i class="pi pi-list"></i>
+              <span>Procedimentos / Consultas / Exames Autorizados</span>
+            </h3>
+            <p class="text-xs text-cinza-medio">Apenas os itens listados abaixo foram autorizados para esta guia.</p>
+          </div>
+          <span class="text-xs font-bold bg-azul-prisma/10 text-azul-prisma px-2.5 py-1 rounded-full">
+            {{ doc.itens.length }} {{ doc.itens.length === 1 ? 'item' : 'itens' }}
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-cinza-contorno/60 text-xs font-bold text-cinza-medio uppercase bg-fundo-offwhite/40">
+                <th class="py-3 px-6">Descrição do Procedimento / Exame</th>
+                <th class="py-3 px-6">Médico Solicitante</th>
+                <th class="py-3 px-6 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-cinza-contorno/40 text-sm">
+              <tr *ngFor="let item of doc.itens" class="hover:bg-fundo-offwhite/50 transition-colors">
+                <td class="py-4 px-6 font-semibold text-cinza-chumbo">
+                  {{ item.procedureName }}
+                </td>
+                <td class="py-4 px-6 text-cinza-medio">
+                  {{ item.doctorName || 'Não especificado' }}
+                </td>
+                <td class="py-4 px-6 text-right">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                    <i class="pi pi-check text-[10px]"></i>
+                    <span>Autorizado</span>
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="doc.itens.length === 0">
+                <td colspan="3" class="py-6 px-6 text-center text-cinza-medio italic">
+                  Nenhum procedimento registrado neste atendimento.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECURITY NOTICE BOX -->
+      <div class="bg-blue-50/70 border border-blue-200/60 rounded-xl p-4 sm:p-5 flex items-start gap-3 text-xs sm:text-sm text-blue-900">
+        <i class="pi pi-info-circle text-azul-prisma text-lg shrink-0 mt-0.5"></i>
+        <div class="space-y-1">
+          <p class="font-bold">Aviso de Segurança para o Atendente da Recepção</p>
+          <p class="text-blue-800/90 leading-relaxed">
+            Certifique-se de que os dados do documento impresso (nome do paciente, clínica credenciada e procedimentos) correspondam exatamente aos apresentados nesta tela oficial. Em caso de qualquer divergência ou rasura no papel, não realize o atendimento e contate o emissor.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- INITIAL EMPTY STATE (WHEN OPENING WITHOUT PARAMS) -->
+    <div *ngIf="!loading() && !hasSearched()" class="bg-branco-puro rounded-2xl shadow-sm border border-cinza-contorno/60 p-8 sm:p-12 text-center">
+      <div class="w-16 h-16 rounded-full bg-azul-prisma/10 text-azul-prisma flex items-center justify-center mx-auto mb-4">
+        <i class="pi pi-qrcode text-3xl"></i>
+      </div>
+      <h3 class="text-lg sm:text-xl font-bold text-cinza-chumbo mb-2">Validação de Guias de Encaminhamento</h3>
+      <p class="text-sm text-cinza-medio max-w-md mx-auto leading-relaxed mb-6">
+        Aponte a câmera do seu celular para o QR Code impresso no topo da folha de encaminhamento ou digite a chave de autenticação no campo acima para conferir os dados oficiais.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto text-left text-xs">
+        <div class="bg-fundo-offwhite p-4 rounded-xl border border-cinza-contorno/40">
+          <span class="font-bold text-azul-prisma block mb-1">1. Leia o QR Code</span>
+          <span class="text-cinza-medio">Use a câmera de qualquer smartphone para abrir o validador automaticamente.</span>
+        </div>
+        <div class="bg-fundo-offwhite p-4 rounded-xl border border-cinza-contorno/40">
+          <span class="font-bold text-azul-prisma block mb-1">2. Confira os Dados</span>
+          <span class="text-cinza-medio">Verifique paciente, procedimentos e clínica diretamente da fonte oficial.</span>
+        </div>
+        <div class="bg-fundo-offwhite p-4 rounded-xl border border-cinza-contorno/40">
+          <span class="font-bold text-azul-prisma block mb-1">3. Previna Fraudes</span>
+          <span class="text-cinza-medio">Bloqueie guias alteradas ou geradas por inteligência artificial.</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER WITH REQUESTED SIGNATURE -->
+  <footer class="bg-branco-puro border-t border-cinza-contorno/60 py-6 text-center text-xs text-cinza-medio">
+    <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-shield text-verde-teal"></i>
+        <span>SysClinica &copy; Todos os direitos reservados.</span>
+      </div>
+      <div>
+        <span>Desenvolvido por </span>
+        <a href="mailto:adrianojalves@gmail.com" class="font-bold text-azul-prisma hover:text-verde-teal transition-colors underline decoration-dotted">
+          ajasoftware - adrianojalves&#64;gmail.com
+        </a>
+      </div>
+    </div>
+  </footer>
+
+</div>

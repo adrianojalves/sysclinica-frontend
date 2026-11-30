@@ -4,7 +4,7 @@ import { AddressData } from "../address-data";
 export interface Doctor {
   id: number;
   name: string;
-  crm: string;
+  crm?: string;
   status: boolean; // Maps to 'status' in ResponseDTO
   address: AddressData;
 }

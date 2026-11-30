@@ -38,7 +38,7 @@ export class DoctorFormComponent implements OnInit {
   private initForm(): void {
     this.doctorForm = this.fb.group({
       name: ['', [Validators.required]],
-      crm: ['', [Validators.required]],
+      crm: [''],
       status: [true],
       address: this.fb.group({
         cep: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
