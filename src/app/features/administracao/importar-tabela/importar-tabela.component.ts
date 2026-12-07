@@ -81,7 +81,7 @@ export class ImportarTabelaComponent {
         }
 
         const disposition = response.headers.get('content-disposition');
-        let filename = `backup-${new Date().toISOString().split('T')[0]}.sql`;
+        let filename = `backup-${new Date().toISOString().split('T')[0]}.zip`;
         if (disposition) {
           const match = disposition.match(/filename=([^;]+)/i);
           if (match) {

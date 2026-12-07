@@ -26,6 +26,7 @@ import { DesempenhoReportComponent } from './features/relatorios/desempenho-repo
 import { HistoricoReportComponent } from './features/relatorios/historico-report/historico-report.component';
 import { LogListComponent } from './features/logs/log-list/log-list.component';
 import { ClientReportComponent } from './features/relatorios/client-report/client-report.component';
+import { BackupComponent } from './features/backup/backup.component';
 
 
 
@@ -211,6 +212,12 @@ export const routes: Routes = [
       {
         path: 'logs',
         component: LogListComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ROLE_ADMIN'] }
+      },
+      {
+        path: 'backup',
+        component: BackupComponent,
         canActivate: [roleGuard],
         data: { roles: ['ROLE_ADMIN'] }
       },

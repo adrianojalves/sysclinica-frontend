@@ -1,0 +1,41 @@
+<div class="p-6 w-full max-w-3xl mx-auto">
+  <div class="bg-branco-puro rounded-2xl shadow-sm border border-cinza-contorno p-8">
+
+    <div class="border-b border-cinza-contorno pb-6 mb-8">
+      <h2 class="text-3xl font-bold text-azul-prisma flex items-center gap-3">
+        <i class="pi pi-database text-3xl text-verde-teal"></i>
+        Backup do Banco de Dados
+      </h2>
+      <p class="text-cinza-medio text-lg mt-2">
+        Exporte uma cópia completa do banco de dados compactada em arquivo <span class="font-semibold text-cinza-chumbo">.zip</span>.
+      </p>
+    </div>
+
+    <div class="bg-fundo-offwhite rounded-xl border border-cinza-contorno p-6 flex flex-col gap-4 mb-8">
+      <div class="flex items-start gap-3">
+        <i class="pi pi-info-circle text-azul-prisma text-xl mt-0.5"></i>
+        <div class="text-cinza-chumbo text-base leading-relaxed">
+          <p class="font-semibold mb-2">Sobre o arquivo de backup:</p>
+          <ul class="list-disc pl-5 space-y-1 text-cinza-medio">
+            <li>Inclui a estrutura completa das tabelas, rotinas, gatilhos e todos os registros do sistema.</li>
+            <li>O arquivo <span class="font-mono text-cinza-chumbo">.sql</span> é compactado dentro de um arquivo <span class="font-mono text-cinza-chumbo">.zip</span> para download mais rápido.</li>
+            <li>Para restaurar, descompacte o arquivo e utilize as ferramentas padrão do MySQL/MariaDB (ex.: <span class="font-mono text-cinza-chumbo">mysql -u usuario -p nome_do_banco &lt; backup.sql</span> ou MySQL Workbench).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end">
+      <button
+        type="button"
+        pButton
+        [icon]="adminService.loadingBackup() ? 'pi pi-spin pi-spinner' : 'pi pi-download'"
+        label="Baixar Backup Completo (.zip)"
+        [disabled]="adminService.loadingBackup()"
+        (click)="onDownloadBackup()"
+        class="justify-center whitespace-nowrap bg-verde-teal hover:bg-teal-700 text-branco-puro font-bold rounded-lg px-6 py-3.5 text-base transition-all cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+      </button>
+    </div>
+
+  </div>
+</div>
